@@ -1,0 +1,162 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Golos Text", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Golos Text", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --color-atlas-bg: #0C0E12;
+  --color-atlas-surface: #111318;
+  --color-atlas-surface-elevated: #171A21;
+  --color-atlas-accent: #FF3D00;
+  --color-atlas-accent-hover: #FF521B;
+}
+
+@layer base {
+  html {
+    background-color: #0C0E12;
+    color: #FFFFFF;
+    font-family: var(--font-sans);
+    scroll-behavior: auto;
+  }
+
+  body {
+    background-color: #0C0E12;
+    color: #FFFFFF;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+/* Editorial utilities */
+.atlas-container {
+  width: 100%;
+  max-width: 1380px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: clamp(1.25rem, 3.2vw, 3rem);
+  padding-right: clamp(1.25rem, 3.2vw, 3rem);
+}
+
+.atlas-kicker {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #FF3D00;
+}
+
+/* Smooth team marquee animation */
+@keyframes atlas-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-atlas-marquee {
+  display: flex;
+  width: max-content;
+  animation: atlas-marquee 34s linear infinite;
+}
+
+.animate-atlas-marquee:hover,
+.animate-atlas-marquee:focus-within {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-atlas-marquee {
+    animation: none;
+  }
+}
+
+/* Hide scrollbars on horizontal scroll containers */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes floo-orb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes floo-underline-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes floo-button-sweep {
+  0%, 60% {
+    left: -60%;
+  }
+  100% {
+    left: 130%;
+  }
+}
+
+@keyframes floo-caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes floo-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@property --a {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes floo-border-rotate {
+  to {
+    --a: 360deg;
+  }
+}
+
+.animate-orb-spin {
+  animation: floo-orb-spin 18s linear infinite;
+}
+
+.animate-underline-draw {
+  animation: floo-underline-draw 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
+}
+
+.animate-button-sweep {
+  animation: floo-button-sweep 3.2s ease-in-out infinite;
+}
+
+.animate-caret-blink {
+  animation: floo-caret-blink 1s steps(1) infinite;
+}
+
+.animate-rise {
+  animation: floo-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.border-gradient-animated {
+  background: conic-gradient(from var(--a), rgba(255, 61, 0, 0.75), rgba(255, 255, 255, 0.08) 35%, rgba(184, 0, 0, 0.7) 65%, rgba(255, 61, 0, 0.75));
+  animation: floo-border-rotate 6s linear infinite;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  padding: 1px;
+}

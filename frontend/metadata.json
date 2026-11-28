@@ -1,0 +1,8 @@
+{
+  "name": "Atlas Studio",
+  "description": "A creative digital agency driving growth through SEO, marketing, branding, and web design that delivers measurable results.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
