@@ -53,6 +53,20 @@ import type { BlogPost, ProjectItem } from './data/atlasData';
 
 const queryClient = new QueryClient();
 
+const ROUTE_DESCRIPTIONS: Record<AtlasRoute, string> = {
+  home: 'Fitscalez — Web development, MERN stack engineering, SEO, and digital marketing agency driving measurable business growth.',
+  projects: 'Explore selected web development, MERN stack, and digital marketing case studies by Fitscalez.',
+  'project-detail': 'Case study and technical breakdown of a Fitscalez client project.',
+  blogs: 'Insights on web development, SEO, performance optimization, and digital growth from Fitscalez.',
+  'blog-detail': 'Read the latest article from the Fitscalez engineering and marketing blog.',
+  careers: 'Join Fitscalez — explore open roles in web development, design, and digital marketing.',
+  contact: 'Get in touch with Fitscalez to start your web development or digital marketing project.',
+  privacy: 'Privacy Policy for Fitscalez.',
+  terms: 'Terms of Service for Fitscalez.',
+  lead: 'Fitscalez Lead Management Dashboard.',
+  sitemap: 'Sitemap for Fitscalez.',
+};
+
 function AtlasStudioExperience() {
   const { data } = useAtlasContent();
 
@@ -106,6 +120,19 @@ function AtlasStudioExperience() {
         document.head.appendChild(canonicalLink);
       }
       canonicalLink.href = canonicalUrl;
+
+      const metaDescription =
+        (activeRoute === 'project-detail' && currentProjectDetail?.summary) ||
+        (activeRoute === 'blog-detail' && currentBlogPost?.excerpt) ||
+        ROUTE_DESCRIPTIONS[activeRoute] ||
+        ROUTE_DESCRIPTIONS.home;
+      let descMeta = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+      if (!descMeta) {
+        descMeta = document.createElement('meta');
+        descMeta.name = 'description';
+        document.head.appendChild(descMeta);
+      }
+      descMeta.content = metaDescription;
 
       if (activeRoute !== 'lead') {
         trackPageView(window.location.pathname, document.title);
