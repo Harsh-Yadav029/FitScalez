@@ -88,7 +88,7 @@ function AtlasStudioExperience() {
 
   const { scrollToTarget, resetScrollImmediate } = useLenisGsap(anyModalOpen);
 
-  // Sync browser document title and refresh ScrollTrigger on route switches
+  // Sync browser document title, canonical URL, and refresh ScrollTrigger on route switches
   useEffect(() => {
     if (activeRoute === 'project-detail' && currentProjectDetail) {
       document.title = getProjectDocumentTitle(currentProjectDetail.title);
@@ -97,8 +97,19 @@ function AtlasStudioExperience() {
     } else {
       document.title = getRouteDocumentTitle(activeRoute);
     }
-    if (typeof window !== 'undefined' && activeRoute !== 'lead') {
-      trackPageView(window.location.pathname, document.title);
+    if (typeof window !== 'undefined') {
+      const canonicalUrl = `${window.location.origin}${window.location.pathname}`;
+      let canonicalLink = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+      if (!canonicalLink) {
+        canonicalLink = document.createElement('link');
+        canonicalLink.rel = 'canonical';
+        document.head.appendChild(canonicalLink);
+      }
+      canonicalLink.href = canonicalUrl;
+
+      if (activeRoute !== 'lead') {
+        trackPageView(window.location.pathname, document.title);
+      }
     }
     const timer = window.setTimeout(() => {
       ScrollTrigger.refresh();
