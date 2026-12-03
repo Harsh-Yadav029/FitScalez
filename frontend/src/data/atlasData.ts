@@ -292,7 +292,7 @@ export const TEAM_DATA: TeamMember[] = [
     id: 'hariom',
     name: 'Mr. Hariom Saini',
     role: 'Founder & CEO',
-    image: '',
+    image: '/assets/founder-hariom.jpg',
     socialType: 'linkedin',
     socialUrl: '#contact',
     staggerOffset: false,
