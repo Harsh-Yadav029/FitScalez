@@ -298,15 +298,6 @@ export const TEAM_DATA: TeamMember[] = [
     staggerOffset: false,
   },
   {
-    id: 'divyansh',
-    name: 'Divyansh',
-    role: 'Lead Web Developer & Architect',
-    image: '',
-    socialType: 'x',
-    socialUrl: '#contact',
-    staggerOffset: true,
-  },
-  {
     id: 'anshul',
     name: 'Ms. Anshul Sharma',
     role: 'Partner & Strategy Director',
