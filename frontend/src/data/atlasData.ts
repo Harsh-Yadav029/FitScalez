@@ -309,8 +309,8 @@ export const TEAM_DATA: TeamMember[] = [
   {
     id: 'harsh',
     name: 'Harsh Kumar Yadav',
-    role: 'Web Developer & Testing',
-    image: '',
+    role: 'Lead Web Developer',
+    image: '/assets/dev-harsh.jpg',
     socialType: 'linkedin',
     socialUrl: '#contact',
     staggerOffset: true,

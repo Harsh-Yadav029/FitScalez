@@ -34,6 +34,7 @@ import { ContactPage } from './pages/ContactPage';
 import { LegalPage } from './pages/LegalPage';
 import { LeadDashboardPage } from './pages/LeadDashboardPage';
 import { SitemapPage } from './pages/SitemapPage';
+import { ComingSoonPage } from './pages/ComingSoonPage';
 import { useAtlasContent } from './hooks/useAtlasQueries';
 import { useLenisGsap } from './hooks/useLenisGsap';
 import { trackPageView } from './utils/api';
@@ -52,6 +53,7 @@ import {
 import type { BlogPost, ProjectItem } from './data/atlasData';
 
 const queryClient = new QueryClient();
+const COMING_SOON_MODE = true;
 
 const ROUTE_DESCRIPTIONS: Record<AtlasRoute, string> = {
   home: 'Fitscalez — Web development, MERN stack engineering, SEO, and digital marketing agency driving measurable business growth.',
@@ -101,6 +103,10 @@ function AtlasStudioExperience() {
     contactOpen || Boolean(activeProject) || allWorksOpen || Boolean(activeBlogPost);
 
   const { scrollToTarget, resetScrollImmediate } = useLenisGsap(anyModalOpen);
+
+  if (COMING_SOON_MODE && activeRoute !== 'lead') {
+    return <ComingSoonPage />;
+  }
 
   // Sync browser document title, canonical URL, and refresh ScrollTrigger on route switches
   useEffect(() => {
