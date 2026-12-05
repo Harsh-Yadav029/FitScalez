@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -32,9 +32,14 @@ import { BlogDetailPage } from './pages/BlogDetailPage';
 import { CareerPage } from './pages/CareerPage';
 import { ContactPage } from './pages/ContactPage';
 import { LegalPage } from './pages/LegalPage';
-import { LeadDashboardPage } from './pages/LeadDashboardPage';
 import { SitemapPage } from './pages/SitemapPage';
-import { ComingSoonPage } from './pages/ComingSoonPage';
+
+const LeadDashboardPage = lazy(() =>
+  import('./pages/LeadDashboardPage').then((m) => ({ default: m.LeadDashboardPage }))
+);
+const ComingSoonPage = lazy(() =>
+  import('./pages/ComingSoonPage').then((m) => ({ default: m.ComingSoonPage }))
+);
 import { useAtlasContent } from './hooks/useAtlasQueries';
 import { useLenisGsap } from './hooks/useLenisGsap';
 import { trackPageView } from './utils/api';
@@ -105,7 +110,11 @@ function AtlasStudioExperience() {
   const { scrollToTarget, resetScrollImmediate } = useLenisGsap(anyModalOpen);
 
   if (COMING_SOON_MODE && activeRoute !== 'lead') {
-    return <ComingSoonPage />;
+    return (
+      <Suspense fallback={<div className="min-h-screen bg-[#f7fafc]" />}>
+        <ComingSoonPage />
+      </Suspense>
+    );
   }
 
   // Sync browser document title, canonical URL, and refresh ScrollTrigger on route switches
@@ -118,7 +127,9 @@ function AtlasStudioExperience() {
       document.title = getRouteDocumentTitle(activeRoute);
     }
     if (typeof window !== 'undefined') {
-      const canonicalUrl = `${window.location.origin}${window.location.pathname}`;
+      const canonicalPath =
+        COMING_SOON_MODE && activeRoute !== 'lead' ? '/' : window.location.pathname;
+      const canonicalUrl = `${window.location.origin}${canonicalPath}`;
       let canonicalLink = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
       if (!canonicalLink) {
         canonicalLink = document.createElement('link');
@@ -126,6 +137,15 @@ function AtlasStudioExperience() {
         document.head.appendChild(canonicalLink);
       }
       canonicalLink.href = canonicalUrl;
+
+      let robotsMeta = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+      if (!robotsMeta) {
+        robotsMeta = document.createElement('meta');
+        robotsMeta.name = 'robots';
+        document.head.appendChild(robotsMeta);
+      }
+      robotsMeta.content =
+        COMING_SOON_MODE && activeRoute !== 'lead' ? 'noindex, nofollow' : 'index, follow';
 
       const metaDescription =
         (activeRoute === 'project-detail' && currentProjectDetail?.summary) ||
@@ -470,7 +490,9 @@ function AtlasStudioExperience() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.25, ease: 'easeOut' }}
             >
-              <LeadDashboardPage />
+              <Suspense fallback={<div className="min-h-[60vh]" />}>
+                <LeadDashboardPage />
+              </Suspense>
             </motion.div>
           )}
         </AnimatePresence>
