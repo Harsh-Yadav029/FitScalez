@@ -174,12 +174,200 @@ export const ComingSoonPage: React.FC = () => {
     );
     camera.position.set(0, 0, 11);
 
-    const renderer = new THREE.WebGLRenderer({
-      canvas,
-      antialias: true,
-      alpha: true,
-      powerPreference: 'high-performance',
-    });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: true,
+        alpha: true,
+        powerPreference: 'high-performance',
+      });
+    } catch {
+      // 2D Canvas physics fallback when WebGL is disabled or unavailable
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        setSceneReady(true);
+        return;
+      }
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let w = container.clientWidth;
+      let h = container.clientHeight;
+      const resize2D = () => {
+        w = container.clientWidth || window.innerWidth;
+        h = container.clientHeight || window.innerHeight;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+      resize2D();
+
+      const heroPalette =
+        ballColor.toLowerCase() === '#e1fc03'
+          ? ['#FBFFE2', '#EFFE69', '#E1FC03', '#B1E200']
+          : ballColor.toLowerCase() === '#ffc5c2'
+            ? ['#FFF5F4', '#FFECEB', '#FFA6B3', '#FF4D6D']
+            : ballColor.toLowerCase() === '#96e5ff'
+              ? ['#F0F9FF', '#C9F1FF', '#96E5FF', '#2BA5FF']
+              : ['#ECEFFF', '#A8C1FF', '#2F69FF', '#0A33BF'];
+      const limePalette = ['#FBFFE2', '#EFFE69', '#E1FC03', '#B1E200'];
+      const pinkPalette = ['#FFF5F4', '#FFECEB', '#FFA6B3', '#FF4D6D'];
+
+      const hexToRgb = (hex: string) => {
+        const clean = hex.replace('#', '');
+        const num = parseInt(clean, 16);
+        return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+      };
+      const lerpRgb = (a: number[], b: number[], t: number) => [
+        Math.round(a[0] + (b[0] - a[0]) * t),
+        Math.round(a[1] + (b[1] - a[1]) * t),
+        Math.round(a[2] + (b[2] - a[2]) * t),
+      ];
+
+      const count2D = window.innerWidth < 768 ? 48 : 80;
+      const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+      const smoothstep = (a: number, b: number, x: number) => {
+        const t = clamp01((x - a) / (b - a));
+        return t * t * (3 - 2 * t);
+      };
+      const inHeart2D = (x: number, y: number) => {
+        const a = x * x + y * y - 1;
+        return a * a * a - x * x * y * y * y <= 0;
+      };
+
+      const balls2D = Array.from({ length: count2D }, (_, i) => {
+        const baseR = (Math.random() < 0.3 ? 18 + Math.random() * 10 : Math.random() < 0.8 ? 28 + Math.random() * 14 : 44 + Math.random() * 16);
+        let hx = 0;
+        let hy = 0;
+        let tries = 0;
+        do {
+          hx = (Math.random() * 2 - 1) * 1.25;
+          hy = Math.random() * 2.55 - 1.4;
+          tries++;
+        } while (!inHeart2D(hx, hy) && tries < 60);
+        const angle = Math.random() * Math.PI * 2;
+        return {
+          id: i,
+          r: baseR,
+          roleIdx: i % 4,
+          isGlass: Math.random() < 0.22,
+          x: w / 2 + Math.cos(angle) * Math.max(w, h) * 0.9,
+          y: h / 2 + Math.sin(angle) * Math.max(w, h) * 0.7,
+          vx: 0,
+          vy: 0,
+          hx,
+          hy,
+        };
+      });
+
+      let raf2D = 0;
+      let started2D = false;
+      const startTime = performance.now();
+      setSceneReady(true);
+
+      const render2D = (now: number) => {
+        raf2D = requestAnimationFrame(render2D);
+        const t = (now - startTime) / 1000;
+        if (controlRef.current.started && !started2D) {
+          started2D = true;
+        }
+        if (!started2D) return;
+
+        const progress = controlRef.current.progress;
+        const heroF = 1 - smoothstep(0.3, 0.8, progress);
+        const dropRaw = smoothstep(0.4, 0.95, progress);
+        const flyF = smoothstep(2.7, 3.45, progress);
+        const shapeF = smoothstep(1.4, 2.05, progress) * (1 - smoothstep(2.55, 3.0, progress));
+        const dropF = dropRaw * (1 - smoothstep(1.25, 1.75, progress));
+        const bLime = smoothstep(0.55, 1.05, progress);
+        const bPink = smoothstep(1.4, 1.95, progress);
+
+        const mp = mousePosRef.current;
+        const mx = ((mp.x + 1) / 2) * w;
+        const my = ((1 - mp.y) / 2) * h;
+        const mouseActive = Math.abs(mp.x) < 0.99 || Math.abs(mp.y) < 0.99;
+
+        const S = Math.min(w * 0.26, h * 0.25);
+        ctx.clearRect(0, 0, w, h);
+
+        for (const b of balls2D) {
+          if (heroF > 0.01) {
+            b.vx += Math.sin(t * 0.6 + b.id * 1.5) * 0.14 * heroF;
+            b.vy += Math.cos(t * 0.7 + b.id * 1.2) * 0.14 * heroF;
+            b.vx += (w / 2 - b.x) * 0.008 * heroF;
+            b.vy += (h * 0.48 - b.y) * 0.015 * heroF;
+          }
+          if (dropF > 0.01) {
+            b.vy += 0.55 * dropF;
+          }
+          if (shapeF > 0.01) {
+            const tx = w / 2 + b.hx * S;
+            const ty = h * 0.5 - (b.hy + 0.12) * S;
+            b.vx += (tx - b.x) * 0.08 * shapeF;
+            b.vy += (ty - b.y) * 0.08 * shapeF;
+          }
+          if (flyF > 0.01) {
+            b.vx += (b.x - w / 2) * 0.04 * flyF;
+            b.vy += (b.y - h / 2) * 0.04 * flyF;
+          }
+          if (mouseActive) {
+            const dx = b.x - mx;
+            const dy = b.y - my;
+            const dist = Math.hypot(dx, dy);
+            const repelR = mp.isDown ? 220 : 160;
+            if (dist < repelR && dist > 0.5) {
+              const push = (1 - dist / repelR) * (mp.isDown ? 4.5 : 2.6);
+              b.vx += (dx / dist) * push;
+              b.vy += (dy / dist) * push;
+            }
+          }
+
+          b.vx *= 0.92;
+          b.vy *= 0.92;
+          b.x += b.vx;
+          b.y += b.vy;
+
+          if (flyF < 0.5) {
+            if (b.x - b.r < 0) { b.x = b.r; b.vx *= -0.4; }
+            if (b.x + b.r > w) { b.x = w - b.r; b.vx *= -0.4; }
+            if (b.y - b.r < 0) { b.y = b.r; b.vy *= -0.4; }
+            if (b.y + b.r > h) { b.y = h - b.r; b.vy *= -(0.35 + 0.35 * dropF); }
+          }
+
+          const c0 = hexToRgb(heroPalette[b.roleIdx]);
+          const c1 = hexToRgb(limePalette[b.roleIdx]);
+          const c2 = hexToRgb(pinkPalette[b.roleIdx]);
+          const rgb = lerpRgb(lerpRgb(c0, c1, bLime), c2, bPink);
+          const alpha = clamp01((1 - flyF * 0.95) * (b.isGlass ? 0.65 : 0.95));
+          const rDraw = b.r * (1 + flyF * 0.7) * (1 - 0.35 * shapeF);
+
+          const grad = ctx.createRadialGradient(
+            b.x - rDraw * 0.32,
+            b.y - rDraw * 0.32,
+            rDraw * 0.08,
+            b.x,
+            b.y,
+            rDraw
+          );
+          grad.addColorStop(0, `rgba(255, 255, 255, ${alpha})`);
+          grad.addColorStop(0.45, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha})`);
+          grad.addColorStop(1, `rgba(${Math.max(0, rgb[0] - 45)}, ${Math.max(0, rgb[1] - 45)}, ${Math.max(0, rgb[2] - 45)}, ${alpha})`);
+
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, rDraw, 0, Math.PI * 2);
+          ctx.fillStyle = grad;
+          ctx.fill();
+        }
+      };
+
+      const ro2D = new ResizeObserver(resize2D);
+      ro2D.observe(container);
+      raf2D = requestAnimationFrame(render2D);
+      return () => {
+        cancelAnimationFrame(raf2D);
+        ro2D.disconnect();
+      };
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;

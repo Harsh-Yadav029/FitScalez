@@ -7,12 +7,17 @@ import { VisitorDevice } from "../models/visitor-device.model.js";
 const VALID_STATUSES = ["new", "contacted", "closed"];
 
 const escapeCsvValue = (value) => {
-  const str = String(value ?? "");
+  let str = String(value ?? "");
+  if (/^[=+\-@\t\r]/.test(str)) {
+    str = `'${str}`;
+  }
   if (/[",\n\r]/.test(str)) {
     return `"${str.replace(/"/g, '""')}"`;
   }
   return str;
 };
+
+const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 const createLead = asyncHandler(async (req, res) => {
   const { name, email, phone, company, service, plan, budget, message, deviceId, location, sourcePath } = req.body;
@@ -54,8 +59,8 @@ const getLeads = asyncHandler(async (req, res) => {
     filter.status = String(status);
   }
 
-  if (search && String(search).trim()) {
-    const regex = new RegExp(String(search).trim(), "i");
+  if (typeof search === "string" && search.trim()) {
+    const regex = new RegExp(escapeRegex(search.trim()), "i");
     filter.$or = [
       { name: regex },
       { email: regex },

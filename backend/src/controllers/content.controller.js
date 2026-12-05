@@ -40,8 +40,8 @@ const getAllContent = asyncHandler(async (_, res) => {
 const getProjects = asyncHandler(async (req, res) => {
   const { category } = req.query;
   const filter = {};
-  if (category && category !== "All") {
-    filter.category = category;
+  if (typeof category === "string" && category && category !== "All") {
+    filter.category = category.trim();
   }
   const projects = await Project.find(filter).sort({ order: 1, createdAt: 1 }).lean();
   return res.status(200).json(new ApiResponse(200, projects, "Projects fetched successfully"));
@@ -79,8 +79,8 @@ const deleteProject = asyncHandler(async (req, res) => {
 const getBlogs = asyncHandler(async (req, res) => {
   const { category } = req.query;
   const filter = {};
-  if (category && category !== "All") {
-    filter.category = category;
+  if (typeof category === "string" && category && category !== "All") {
+    filter.category = category.trim();
   }
   const blogs = await Blog.find(filter).sort({ order: 1, createdAt: 1 }).lean();
   return res.status(200).json(new ApiResponse(200, blogs, "Blogs fetched successfully"));

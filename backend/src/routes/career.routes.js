@@ -5,13 +5,13 @@ import {
   submitApplication,
   updateApplicationStatus,
 } from "../controllers/career.controller.js";
-import { verifyJWT } from "../middlewares/auth.middleware.js";
+import { requireAdmin, verifyJWT } from "../middlewares/auth.middleware.js";
 
 const router = Router();
 
 router.route("/apply").post(submitApplication);
-router.route("/applications").get(verifyJWT, getApplications);
-router.route("/applications/:id/status").patch(verifyJWT, updateApplicationStatus);
-router.route("/applications/:id").delete(verifyJWT, deleteApplication);
+router.route("/applications").get(verifyJWT, requireAdmin, getApplications);
+router.route("/applications/:id/status").patch(verifyJWT, requireAdmin, updateApplicationStatus);
+router.route("/applications/:id").delete(verifyJWT, requireAdmin, deleteApplication);
 
 export default router;

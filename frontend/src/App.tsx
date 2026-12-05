@@ -109,14 +109,6 @@ function AtlasStudioExperience() {
 
   const { scrollToTarget, resetScrollImmediate } = useLenisGsap(anyModalOpen);
 
-  if (COMING_SOON_MODE && activeRoute !== 'lead') {
-    return (
-      <Suspense fallback={<div className="min-h-screen bg-[#f7fafc]" />}>
-        <ComingSoonPage />
-      </Suspense>
-    );
-  }
-
   // Sync browser document title, canonical URL, and refresh ScrollTrigger on route switches
   useEffect(() => {
     if (activeRoute === 'project-detail' && currentProjectDetail) {
@@ -282,6 +274,14 @@ function AtlasStudioExperience() {
     },
     [handleNavigateRoute]
   );
+
+  if (COMING_SOON_MODE && activeRoute !== 'lead') {
+    return (
+      <Suspense fallback={<div className="min-h-screen bg-[#f7fafc]" />}>
+        <ComingSoonPage />
+      </Suspense>
+    );
+  }
 
   return (
     <div className="relative min-h-screen bg-[#0C0E12] text-white selection:bg-[#FF3D00] selection:text-white">

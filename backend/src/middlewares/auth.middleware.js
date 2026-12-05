@@ -27,3 +27,10 @@ export const verifyJWT = asyncHandler(async (req, _, next) => {
   req.user = user;
   next();
 });
+
+export const requireAdmin = (req, _, next) => {
+  if (req.user?.role !== "admin") {
+    throw new ApiError(403, "Forbidden: admin access required");
+  }
+  next();
+};
